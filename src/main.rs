@@ -27,7 +27,7 @@ fn main() {
         match udp_socket.recv_from(&mut buf) {
             Ok((size, source)) => {
                 println!("Received {} bytes from {}", size, source);
-                let response = [];
+                buf.iter().for_each(|byte| print!("{}", *byte as char));
                 let header = Header {
                     identifier: 1234,
                     query_response_indicator: true,
