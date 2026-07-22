@@ -20,7 +20,7 @@ struct Header {
 
 impl Header {
     pub fn to_buf(&self) -> Vec<u8> {
-        let identifier_bytes = self.identifier.to_ne_bytes();
+        let identifier_bytes = self.identifier.to_be_bytes();
         let query_response_indicator = self.query_response_indicator.to_ne_bytes();
         let operation_code = self.operation_code.to_ne_bytes();
         let authoritative_answer = self.authoritative_answer.to_ne_bytes();
@@ -29,10 +29,10 @@ impl Header {
         let recursion_available = self.recursion_available.to_ne_bytes();
         let reserved = self.reserved.to_ne_bytes();
         let response_code = self.response_code.to_ne_bytes();
-        let question_count = self.question_count.to_ne_bytes();
-        let answer_record_count = self.answer_record_count.to_ne_bytes();
-        let authority_record_count = self.authority_record_count.to_ne_bytes();
-        let additional_record_count = self.additional_record_count.to_ne_bytes();
+        let question_count = self.question_count.to_be_bytes();
+        let answer_record_count = self.answer_record_count.to_be_bytes();
+        let authority_record_count = self.authority_record_count.to_be_bytes();
+        let additional_record_count = self.additional_record_count.to_be_bytes();
 
         [
             &identifier_bytes[..],
