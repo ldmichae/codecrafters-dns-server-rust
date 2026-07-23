@@ -40,6 +40,7 @@ impl Packet {
 
     pub fn write_u8(&mut self, value: u8) {
         self.buf[self.position] = value;
+        println!("Writing {} at idx {}", value, self.position);
         self.advance_ptr();
     }
 
