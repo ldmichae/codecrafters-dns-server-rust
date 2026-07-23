@@ -51,7 +51,6 @@ impl Packet {
 
     pub fn write_bool(&mut self, value: bool) {
         let val: u8 = if value { 1 } else { 0 };
-        println!("writing value {}", val);
         self.write_u8(val);
     }
 
@@ -100,7 +99,7 @@ fn main() {
                 };
                 response.write_header(&header);
 
-                // println!("BUF OUT {:?}", response.buf);
+                println!("BUF OUT {:?}", response.buf);
 
                 udp_socket
                     .send_to(&response.buf, source)
