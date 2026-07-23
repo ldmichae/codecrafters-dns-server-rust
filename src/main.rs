@@ -31,16 +31,16 @@ impl Packet {
         }
     }
 
-    pub fn advance_ptr(&mut self, shift: usize) {
+    pub fn advance_ptr(&mut self) {
         if self.buf.len() == self.position {
             panic!("Attempted to advance while already at bound.")
         }
-        self.position += shift
+        self.position += 1
     }
 
     pub fn write_u8(&mut self, value: u8) {
         self.buf[self.position] = value;
-        self.advance_ptr(8);
+        self.advance_ptr();
     }
 
     pub fn write_u16(&mut self, value: u16) {
