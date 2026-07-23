@@ -40,7 +40,6 @@ impl Packet {
 
     pub fn write_u8(&mut self, value: u8) {
         self.buf[self.position] = value;
-        println!("Writing {} at idx {}", value, self.position);
         self.advance_ptr();
     }
 
@@ -50,21 +49,32 @@ impl Packet {
         self.write_u8(low);
     }
 
-    pub fn write_bool(&mut self, value: bool) {
-        let bit = (value as u8) << 7;
-        self.write_u8(bit);
+    pub fn build_octet(&mut self, items: &[(u8, u8)]) -> u8 {
+        let mut octet: u8 = 0;
+        items.iter().for_each(|i| {
+            octet |= i.0 << (8 - i.1);
+        });
+        octet
     }
 
     pub fn write_header(&mut self, header: &Header) {
         self.write_u16(header.identifier);
-        self.write_bool(header.query_response_indicator);
-        self.write_u8(header.operation_code << 3);
-        self.write_bool(header.authoritative_answer);
-        self.write_bool(header.truncation);
-        self.write_bool(header.recursion_desired);
-        self.write_bool(header.recursion_available);
-        self.write_u8(header.reserved << 4);
-        self.write_u8(header.response_code << 3);
+        let octet_1 = self.build_octet(&[
+            (header.query_response_indicator as u8, 1),
+            (header.operation_code, 4),
+            (header.authoritative_answer as u8, 1),
+            (header.truncation as u8, 1),
+            (header.recursion_desired as u8, 1),
+        ]);
+        self.write_u8(octet_1);
+
+        let octet_2 = self.build_octet(&[
+            (header.recursion_available as u8, 1),
+            (header.reserved, 4),
+            (header.response_code, 3),
+        ]);
+        self.write_u8(octet_2);
+
         self.write_u16(header.question_count);
         self.write_u16(header.answer_record_count);
         self.write_u16(header.authority_record_count);
@@ -74,15 +84,12 @@ impl Packet {
 
 fn main() {
     // You can use print statements as follows for debugging, they'll be visible when running tests.
-    println!("Logs from your program will appear here!");
-
     let udp_socket = UdpSocket::bind("127.0.0.1:2053").expect("Failed to bind to address");
     let mut buf = [0; 512];
     loop {
         let mut response = Packet::new();
         match udp_socket.recv_from(&mut buf) {
             Ok((size, source)) => {
-                println!("Received {} bytes from {}", size, source);
                 let header = Header {
                     identifier: 1234,
                     query_response_indicator: true,
@@ -99,8 +106,6 @@ fn main() {
                     additional_record_count: 0,
                 };
                 response.write_header(&header);
-
-                println!("BUF OUT {:?}", response.buf);
 
                 udp_socket
                     .send_to(&response.buf, source)
