@@ -4,12 +4,12 @@ use std::net::UdpSocket;
 #[derive(Debug)]
 struct Header {
     identifier: u16,
-    query_response_indicator: bool,
+    query_response_indicator: u8,
     operation_code: u8,
-    authoritative_answer: bool,
-    truncation: bool,
-    recursion_desired: bool,
-    recursion_available: bool,
+    authoritative_answer: u8,
+    truncation: u8,
+    recursion_desired: u8,
+    recursion_available: u8,
     reserved: u8,
     response_code: u8,
     question_count: u16,
@@ -50,19 +50,14 @@ impl Packet {
         self.write_u8(low);
     }
 
-    pub fn write_bool(&mut self, value: bool) {
-        let val: u8 = if value { 1 } else { 1 };
-        self.write_u8(val);
-    }
-
     pub fn write_header(&mut self, header: &Header) {
         self.write_u16(header.identifier);
-        self.write_bool(header.query_response_indicator);
+        self.write_u8(header.query_response_indicator);
         self.write_u8(header.operation_code);
-        self.write_bool(header.authoritative_answer);
-        self.write_bool(header.truncation);
-        self.write_bool(header.recursion_desired);
-        self.write_bool(header.recursion_available);
+        self.write_u8(header.authoritative_answer);
+        self.write_u8(header.truncation);
+        self.write_u8(header.recursion_desired);
+        self.write_u8(header.recursion_available);
         self.write_u8(header.reserved);
         self.write_u8(header.response_code);
         self.write_u16(header.question_count);
@@ -85,12 +80,12 @@ fn main() {
                 println!("Received {} bytes from {}", size, source);
                 let header = Header {
                     identifier: 1234,
-                    query_response_indicator: true,
+                    query_response_indicator: 1,
                     operation_code: 0,
-                    authoritative_answer: false,
-                    truncation: false,
-                    recursion_desired: false,
-                    recursion_available: false,
+                    authoritative_answer: 0,
+                    truncation: 0,
+                    recursion_desired: 0,
+                    recursion_available: 0,
                     reserved: 0,
                     response_code: 0,
                     question_count: 0,
