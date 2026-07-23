@@ -51,6 +51,7 @@ impl Packet {
 
     pub fn write_bool(&mut self, value: bool) {
         let val: u8 = if value { 1 } else { 0 };
+        println!("writing value {}", val);
         self.write_u8(val);
     }
 
@@ -77,8 +78,8 @@ fn main() {
 
     let udp_socket = UdpSocket::bind("127.0.0.1:2053").expect("Failed to bind to address");
     let mut buf = [0; 512];
-    let mut response = Packet::new();
     loop {
+        let mut response = Packet::new();
         match udp_socket.recv_from(&mut buf) {
             Ok((size, source)) => {
                 println!("Received {} bytes from {}", size, source);
