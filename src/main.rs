@@ -80,6 +80,8 @@ fn main() {
                 }
                 .to_buf();
 
+                println!("BUF OUT {:?}", header);
+
                 udp_socket
                     .send_to(&header, source)
                     .expect("Failed to send response");
