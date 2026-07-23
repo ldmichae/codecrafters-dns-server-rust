@@ -1,15 +1,15 @@
 #[allow(unused_imports)]
 use std::net::UdpSocket;
-use std::str::from_utf8;
 
+#[derive(Debug)]
 struct Header {
     identifier: u16,
-    query_response_indicator: u8,
+    query_response_indicator: bool,
     operation_code: u8,
-    authoritative_answer: u8,
-    truncation: u8,
-    recursion_desired: u8,
-    recursion_available: u8,
+    authoritative_answer: bool,
+    truncation: bool,
+    recursion_desired: bool,
+    recursion_available: bool,
     reserved: u8,
     response_code: u8,
     question_count: u16,
@@ -18,38 +18,56 @@ struct Header {
     additional_record_count: u16,
 }
 
-impl Header {
-    pub fn to_buf(&self) -> Vec<u8> {
-        let identifier_bytes = self.identifier.to_be_bytes();
-        let query_response_indicator = self.query_response_indicator.to_be_bytes();
-        let operation_code = self.operation_code.to_be_bytes();
-        let authoritative_answer = self.authoritative_answer.to_be_bytes();
-        let truncation = self.truncation.to_be_bytes();
-        let recursion_desired = self.recursion_desired.to_be_bytes();
-        let recursion_available = self.recursion_available.to_be_bytes();
-        let reserved = self.reserved.to_be_bytes();
-        let response_code = self.response_code.to_be_bytes();
-        let question_count = self.question_count.to_be_bytes();
-        let answer_record_count = self.answer_record_count.to_be_bytes();
-        let authority_record_count = self.authority_record_count.to_be_bytes();
-        let additional_record_count = self.additional_record_count.to_be_bytes();
+struct Packet {
+    pub buf: [u8; 512],
+    pub position: usize,
+}
 
-        [
-            &identifier_bytes[..],
-            &query_response_indicator[..],
-            &operation_code[..],
-            &authoritative_answer[..],
-            &truncation[..],
-            &recursion_desired[..],
-            &recursion_available[..],
-            &reserved[..],
-            &response_code[..],
-            &question_count[..],
-            &answer_record_count[..],
-            &authority_record_count[..],
-            &additional_record_count[..],
-        ]
-        .concat()
+impl Packet {
+    pub fn new() -> Self {
+        Packet {
+            buf: [0u8; 512],
+            position: 0,
+        }
+    }
+
+    pub fn advance_ptr(&mut self) {
+        if self.buf.len() == self.position {
+            panic!("Attempted to advance while already at bound.")
+        }
+        self.position += 1
+    }
+
+    pub fn write_u8(&mut self, value: u8) {
+        self.buf[self.position] = value;
+        self.advance_ptr();
+    }
+
+    pub fn write_u16(&mut self, value: u16) {
+        let [high, low] = value.to_be_bytes();
+        self.write_u8(high);
+        self.write_u8(low);
+    }
+
+    pub fn write_bool(&mut self, value: bool) {
+        let val: u8 = if value { 1 } else { 0 };
+        self.write_u8(val);
+    }
+
+    pub fn write_header(&mut self, header: &Header) {
+        self.write_u16(header.identifier);
+        self.write_bool(header.query_response_indicator);
+        self.write_u8(header.operation_code);
+        self.write_bool(header.authoritative_answer);
+        self.write_bool(header.truncation);
+        self.write_bool(header.recursion_desired);
+        self.write_bool(header.recursion_available);
+        self.write_u8(header.reserved);
+        self.write_u8(header.response_code);
+        self.write_u16(header.question_count);
+        self.write_u16(header.answer_record_count);
+        self.write_u16(header.authority_record_count);
+        self.write_u16(header.additional_record_count);
     }
 }
 
@@ -59,31 +77,32 @@ fn main() {
 
     let udp_socket = UdpSocket::bind("127.0.0.1:2053").expect("Failed to bind to address");
     let mut buf = [0; 512];
+    let mut response = Packet::new();
     loop {
         match udp_socket.recv_from(&mut buf) {
             Ok((size, source)) => {
                 println!("Received {} bytes from {}", size, source);
                 let header = Header {
                     identifier: 1234,
-                    query_response_indicator: 1,
+                    query_response_indicator: true,
                     operation_code: 0,
-                    authoritative_answer: 0,
-                    truncation: 0,
-                    recursion_desired: 0,
-                    recursion_available: 0,
+                    authoritative_answer: false,
+                    truncation: false,
+                    recursion_desired: false,
+                    recursion_available: false,
                     reserved: 0,
                     response_code: 0,
                     question_count: 0,
                     answer_record_count: 0,
                     authority_record_count: 0,
                     additional_record_count: 0,
-                }
-                .to_buf();
+                };
+                response.write_header(&header);
 
-                println!("BUF OUT {:?}", header);
+                println!("BUF OUT {:?}", response.buf);
 
                 udp_socket
-                    .send_to(&header, source)
+                    .send_to(&response.buf, source)
                     .expect("Failed to send response");
             }
             Err(e) => {
