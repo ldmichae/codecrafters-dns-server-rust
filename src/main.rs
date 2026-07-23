@@ -99,7 +99,7 @@ fn main() {
                 };
                 response.write_header(&header);
 
-                println!("BUF OUT {:?}", response.buf);
+                // println!("BUF OUT {:?}", response.buf);
 
                 udp_socket
                     .send_to(&response.buf, source)
