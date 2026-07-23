@@ -51,7 +51,7 @@ impl Packet {
     }
 
     pub fn write_bool(&mut self, value: bool) {
-        let val: u8 = if value { 1 } else { 0 };
+        let val: u8 = if value { 1 } else { 1 };
         self.write_u8(val);
     }
 
