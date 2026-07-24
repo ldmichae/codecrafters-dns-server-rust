@@ -3,7 +3,7 @@ use std::net::UdpSocket;
 
 use crate::{
     packet::packet::Packet,
-    parts::{header::Header, question::Question},
+    parts::{answer::Answer, header::Header, question::Question},
 };
 
 pub mod packet;
@@ -29,23 +29,30 @@ fn main() {
                     reserved: 0,
                     response_code: 0,
                     question_count: 1,
-                    answer_record_count: 0,
+                    answer_record_count: 1,
                     authority_record_count: 0,
                     additional_record_count: 0,
                 };
 
                 response.write_header(&header);
 
-                let mut question = Question {
-                    name: "codecrafters.io",
-                    name_buf: Vec::new(),
-                    type_resource: spec::type_resource::TypeResource::A,
-                    class_resource: spec::class_resource::ClassResource::IN,
-                };
+                let mut question = Question::new(
+                    "codecrafters.io".to_string(),
+                    spec::type_resource::TypeResource::A,
+                    spec::class_resource::ClassResource::IN,
+                );
 
                 response.write_question_name(&mut question);
                 response.write_question_type(&mut question);
                 response.write_question_class(&mut question);
+
+                let mut answer = Answer::new(
+                    question.name.to_string(),
+                    spec::type_resource::TypeResource::A,
+                    spec::class_resource::ClassResource::IN,
+                    60,
+                    "8.8.8.8".to_string(),
+                );
 
                 udp_socket
                     .send_to(&response.buf, source)

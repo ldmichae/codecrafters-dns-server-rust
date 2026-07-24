@@ -1,4 +1,4 @@
-use crate::parts::{header::Header, question::Question};
+use crate::parts::{answer::Answer, header::Header, question::Question};
 
 #[derive(Debug)]
 pub struct Packet {
@@ -24,6 +24,14 @@ impl Packet {
     pub fn write_u8(&mut self, value: u8) {
         self.buf[self.position] = value;
         self.advance_ptr();
+    }
+
+    pub fn write_u32(&mut self, value: u32) {
+        let [h1, h2, h3, h4] = value.to_be_bytes();
+        self.write_u8(h1);
+        self.write_u8(h2);
+        self.write_u8(h3);
+        self.write_u8(h4);
     }
 
     pub fn write_u16(&mut self, value: u16) {
@@ -65,7 +73,6 @@ impl Packet {
     }
 
     pub fn write_question_name(&mut self, question: &mut Question) {
-        question.build_name_buf();
         question
             .name_buf
             .iter()
@@ -79,6 +86,25 @@ impl Packet {
 
     pub fn write_question_class(&mut self, question: &mut Question) {
         self.write_u16(question.class_resource as u16);
+    }
+
+    pub fn write_answer(&mut self, answer: &mut Answer) {
+        answer
+            .name_buf
+            .iter()
+            .cloned()
+            .for_each(|c| self.write_u8(c));
+
+        self.write_u16(answer.type_resource as u16);
+        self.write_u16(answer.class_resource as u16);
+        self.write_u32(answer.ttl);
+        self.write_u16(answer.rdlength);
+
+        answer
+            .rdata_buf
+            .iter()
+            .cloned()
+            .for_each(|c| self.write_u8(c));
     }
 }
 
