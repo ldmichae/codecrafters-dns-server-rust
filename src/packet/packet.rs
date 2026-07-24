@@ -2,27 +2,29 @@ use crate::parts::{answer::Answer, header::Header, question::Question};
 
 #[derive(Debug)]
 pub struct Packet {
-    pub buf: [u8; 512],
+    pub response_buf: [u8; 512],
+    pub query_buf: [u8; 512],
     pub position: usize,
 }
 
 impl Packet {
-    pub fn new() -> Self {
+    pub fn new(query_buf: [u8; 512]) -> Self {
         Packet {
-            buf: [0u8; 512],
+            response_buf: [0u8; 512],
+            query_buf,
             position: 0,
         }
     }
 
     pub fn advance_ptr(&mut self) {
-        if self.buf.len() == self.position {
+        if self.response_buf.len() == self.position {
             panic!("Attempted to advance while already at bound.")
         }
         self.position += 1
     }
 
     pub fn write_u8(&mut self, value: u8) {
-        self.buf[self.position] = value;
+        self.response_buf[self.position] = value;
         self.advance_ptr();
     }
 
@@ -96,11 +98,5 @@ impl Packet {
             .iter()
             .cloned()
             .for_each(|c| self.write_u8(c));
-    }
-}
-
-impl Default for Packet {
-    fn default() -> Self {
-        Self::new()
     }
 }
