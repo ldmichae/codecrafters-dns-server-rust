@@ -38,11 +38,14 @@ fn main() {
 
                 let mut question = Question {
                     name: "codecrafters.io",
+                    name_buf: Vec::new(),
                     type_resource: spec::type_resource::TypeResource::A,
                     class_resource: spec::class_resource::ClassResource::IN,
                 };
 
-                question.write_name();
+                response.write_question_name(&mut question);
+                response.write_question_type(&mut question);
+                response.write_question_class(&mut question);
 
                 udp_socket
                     .send_to(&response.buf, source)
