@@ -1,17 +1,18 @@
 use crate::spec::{class_resource::ClassResource, type_resource::TypeResource};
 
 pub struct Question<'a> {
-    pub name: &'a [u8],
+    pub name: &'a str,
     pub type_resource: TypeResource,
     pub class_resource: ClassResource,
 }
 
 impl Question<'_> {
-    pub fn write_name(&mut self, name: String) {
-        let parts = name.split('.');
-        parts.for_each(|p| {
-            let part_len = p.len();
-            let b: u16 = part_len.try_into().unwrap();
+    pub fn write_name(&mut self) {
+        let mut buf: Vec<u8> = Vec::new();
+        self.name.split(".").for_each(|item| {
+            buf.push(item.len() as u8);
+            buf.extend_from_slice(item.as_bytes());
         });
+        println!("{:?}", buf);
     }
 }

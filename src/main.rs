@@ -1,7 +1,10 @@
 #[allow(unused_imports)]
 use std::net::UdpSocket;
 
-use crate::{packet::packet::Packet, parts::header::Header};
+use crate::{
+    packet::packet::Packet,
+    parts::{header::Header, question::Question},
+};
 
 pub mod packet;
 pub mod parts;
@@ -32,6 +35,14 @@ fn main() {
                 };
 
                 response.write_header(&header);
+
+                let mut question = Question {
+                    name: "codecrafters.io",
+                    type_resource: spec::type_resource::TypeResource::A,
+                    class_resource: spec::class_resource::ClassResource::IN,
+                };
+
+                question.write_name();
 
                 udp_socket
                     .send_to(&response.buf, source)
