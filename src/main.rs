@@ -14,7 +14,7 @@ fn main() {
     loop {
         let mut response = Packet::new();
         match udp_socket.recv_from(&mut buf) {
-            Ok((size, source)) => {
+            Ok((_size, source)) => {
                 let header = Header {
                     identifier: 1234,
                     query_response_indicator: true,

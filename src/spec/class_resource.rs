@@ -3,4 +3,4 @@ pub enum ClassResource {
     CS,
     CH,
     HS,
-};
+}

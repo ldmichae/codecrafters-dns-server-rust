@@ -1,9 +1,9 @@
 use crate::spec::{class_resource::ClassResource, type_resource::TypeResource};
 
 pub struct Question<'a> {
-    name: &'a [u8],
-    type_resource: TypeResource,
-    class_resource: ClassResource,
+    pub name: &'a [u8],
+    pub type_resource: TypeResource,
+    pub class_resource: ClassResource,
 }
 
 impl Question<'_> {

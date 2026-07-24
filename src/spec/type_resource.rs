@@ -15,4 +15,4 @@ pub enum TypeResource {
     MINFO,
     MX,
     TXT,
-};
+}

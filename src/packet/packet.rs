@@ -64,3 +64,9 @@ impl Packet {
         self.write_u16(header.additional_record_count);
     }
 }
+
+impl Default for Packet {
+    fn default() -> Self {
+        Self::new()
+    }
+}
