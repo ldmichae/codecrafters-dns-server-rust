@@ -24,6 +24,7 @@ impl Answer {
     ) -> Self {
         let name_buf = build_name_buf(&name, true);
         let rdata_buf = build_name_buf(&rdata, false);
+        println!("RDATA_BUF {:?}... len {:?}", rdata_buf, rdata_buf.len());
         Answer {
             name,
             name_buf,
