@@ -2,8 +2,8 @@
 use std::net::UdpSocket;
 
 use crate::{
-    packet::{packet::Packet, parser::array},
-    parts::{answer::Answer, header::Header, question::Question},
+    packet::{packet::Packet, parser::Parser},
+    parts::{answer::Answer, question::Question},
 };
 
 pub mod packet;
@@ -17,10 +17,8 @@ fn main() {
         match udp_socket.recv_from(&mut buf) {
             Ok((_size, source)) => {
                 let mut response = Packet::new(buf);
-                let mut res_header = Header::new();
-                let header_buf: [u8; 12] = array(&buf[..12]);
-                Header::decode_and_build(&mut res_header, header_buf);
-                response.write_header(&res_header);
+                let header = Parser::new(buf.to_vec()).parse();
+                response.write_header(&header);
 
                 let mut question = Question::new(
                     "codecrafters.io".to_string(),

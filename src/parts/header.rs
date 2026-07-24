@@ -56,7 +56,7 @@ impl Header {
     }
 
     fn get_shifted_bits(&self, octet: u8, shift_left: u8, shift_right: u8) -> u8 {
-        (octet << shift_left >> shift_right)
+        octet << shift_left >> shift_right
     }
 
     pub fn decode_and_set_flags(&mut self, flags: [u8; 2]) {
@@ -78,5 +78,11 @@ impl Header {
         self.recursion_available = recursion_available;
         self.reserved = reserved;
         self.response_code = response_code;
+    }
+}
+
+impl Default for Header {
+    fn default() -> Self {
+        Self::new()
     }
 }

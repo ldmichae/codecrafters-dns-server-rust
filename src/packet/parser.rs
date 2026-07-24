@@ -23,12 +23,11 @@ impl Parser {
         self.position += 1
     }
 
-    pub fn parse(&self) {
+    pub fn parse(&self) -> Header {
         // Header -- 12 bytes (96 bits)
-        let header_items: Vec<u8> = self.buf.iter().map(|v| v.clone()).take(12).collect();
-
-        let header = Header {
-            identifier: u16::from_be_bytes(identifier),
-        };
+        let header_items: [u8; 12] = array(&self.buf[..12]);
+        let mut header = Header::new();
+        Header::decode_and_build(&mut header, header_items);
+        header
     }
 }
