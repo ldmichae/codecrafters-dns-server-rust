@@ -2,7 +2,7 @@
 use std::net::UdpSocket;
 
 use crate::{
-    packet::packet::Packet,
+    packet::{packet::Packet, parser::array},
     parts::{answer::Answer, header::Header, question::Question},
 };
 
@@ -11,30 +11,16 @@ pub mod parts;
 pub mod spec;
 
 fn main() {
-    // You can use print statements as follows for debugging, they'll be visible when running tests.
     let udp_socket = UdpSocket::bind("127.0.0.1:2053").expect("Failed to bind to address");
     let mut buf = [0; 512];
     loop {
         match udp_socket.recv_from(&mut buf) {
             Ok((_size, source)) => {
                 let mut response = Packet::new(buf);
-                let header = Header {
-                    identifier: 1234,
-                    query_response_indicator: true,
-                    operation_code: 0,
-                    authoritative_answer: false,
-                    truncation: false,
-                    recursion_desired: false,
-                    recursion_available: false,
-                    reserved: 0,
-                    response_code: 0,
-                    question_count: 1,
-                    answer_record_count: 1,
-                    authority_record_count: 0,
-                    additional_record_count: 0,
-                };
-
-                response.write_header(&header);
+                let mut res_header = Header::new();
+                let header_buf: [u8; 12] = array(&buf[..12]);
+                Header::decode_and_build(&mut res_header, header_buf);
+                response.write_header(&res_header);
 
                 let mut question = Question::new(
                     "codecrafters.io".to_string(),
