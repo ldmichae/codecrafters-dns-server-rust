@@ -31,7 +31,7 @@ impl Answer {
             type_resource,
             class_resource,
             ttl: ttl.try_into().expect("TTL OVERFLOW"),
-            rdlength: rdata_buf.len().try_into().expect("RDLENGTH OVERFLOW"),
+            rdlength: (rdata_buf.len() / 2).try_into().expect("RDLENGTH OVERFLOW"),
             rdata,
             rdata_buf,
         }
