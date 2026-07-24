@@ -47,12 +47,14 @@ fn main() {
                 response.write_question_class(&mut question);
 
                 let mut answer = Answer::new(
-                    question.name.to_string(),
+                    "codecrafters.io".to_string(),
                     spec::type_resource::TypeResource::A,
                     spec::class_resource::ClassResource::IN,
                     60,
                     "8.8.8.8".to_string(),
                 );
+
+                response.write_answer(&mut answer);
 
                 udp_socket
                     .send_to(&response.buf, source)
