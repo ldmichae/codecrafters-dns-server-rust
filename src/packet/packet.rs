@@ -54,7 +54,7 @@ impl Packet {
         self.write_u16(header.identifier);
         let octet_1 = self.build_octet(&[
             (header.query_response_indicator as u8, 0),
-            (header.operation_code, 1),
+            (header.operation_code, 4),
             (header.authoritative_answer as u8, 5),
             (header.truncation as u8, 6),
             (header.recursion_desired as u8, 7),
