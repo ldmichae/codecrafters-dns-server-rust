@@ -65,8 +65,8 @@ impl Header {
         // let authoritative_answer: bool = self.get_shifted_bits(flags[0], 5, 7) != 0;
         // let truncation: bool = self.get_shifted_bits(flags[0], 6, 7) != 0;
         let recursion_desired: bool = self.get_shifted_bits(flags[0], 7, 7) != 0;
-        println! {"FLAGS[0] IN {:b}", flags[0]};
-        println! {"RECURSION_DESIRED BIT {:b}", flags[0] << 7 >> 7};
+        println! {"FLAGS[0] IN {:08b}", flags[0]};
+        println! {"RECURSION_DESIRED BIT {:08b}", flags[0] << 7 >> 7};
 
         // let recursion_available: bool = self.get_shifted_bits(flags[1], 0, 7) != 0;
         // let reserved: u8 = self.get_shifted_bits(flags[1], 1, 5);
