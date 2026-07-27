@@ -19,6 +19,7 @@ fn main() {
                 println!("RECEIVED {:?}", buf);
                 let mut response = Packet::new(buf);
                 let header = Parser::new(buf.to_vec()).parse();
+                println!("header out -- {:?}", header);
                 response.write_header(&header);
 
                 let mut question = Question::new(
