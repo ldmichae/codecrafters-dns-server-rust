@@ -40,7 +40,7 @@ fn main() {
                 );
 
                 response.write_answer(&mut answer);
-                println!("SENDING {:?}", buf);
+                println!("SENDING {:?}", &response.response_buf);
 
                 udp_socket
                     .send_to(&response.response_buf, source)
