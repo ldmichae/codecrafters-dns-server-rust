@@ -1,4 +1,4 @@
-use crate::parts::header::Header;
+use crate::parts::{header::Header, question::Question};
 
 pub struct Parser {
     pub buf: Vec<u8>,
@@ -23,13 +23,15 @@ impl Parser {
         self.position += 1
     }
 
-    pub fn parse(&self) -> Header {
+    pub fn parse(&self) -> (Header, Question) {
         // Header -- 12 bytes (96 bits)
         let header_items: [u8; 12] = array(&self.buf[..12]);
         let mut header = Header::new();
         Header::decode_and_build(&mut header, header_items);
-        let others: [u8; 54] = array(&self.buf[11..55]);
-        others.iter().for_each(|i| println!("{:b}", i));
-        header
+        // Can't know exactly how long the rest is, so need to pass it all along (512 total - 12 for header == 500)
+        let rest = &self.buf[12..].to_vec();
+        let question = Question::decode_and_build(rest);
+
+        (header, question)
     }
 }

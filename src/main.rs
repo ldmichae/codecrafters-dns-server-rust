@@ -3,7 +3,7 @@ use std::net::UdpSocket;
 
 use crate::{
     packet::{packet::Packet, parser::Parser},
-    parts::{answer::Answer, question::Question},
+    parts::answer::Answer,
 };
 
 pub mod packet;
@@ -19,16 +19,9 @@ fn main() {
                 // println!("RECEIVED {:?}", buf);
                 let mut response = Packet::new(buf);
                 let buf_vec = buf.to_vec();
-                let header = Parser::new(buf_vec).parse();
+                let (header, question) = Parser::new(buf_vec).parse();
                 response.write_header(&header);
-
-                let mut question = Question::new(
-                    "codecrafters.io".to_string(),
-                    spec::type_resource::TypeResource::A,
-                    spec::class_resource::ClassResource::IN,
-                );
-
-                response.write_question(&mut question);
+                response.write_question(&question);
 
                 let mut answer = Answer::new(
                     "codecrafters.io".to_string(),

@@ -59,7 +59,6 @@ impl Packet {
             (header.truncation as u8, 6),
             (header.recursion_desired as u8, 7),
         ]);
-        println!("OCTET 1 {:08b}", octet_1);
         self.write_u8(octet_1);
 
         let octet_2 = self.build_octet(&[
@@ -75,7 +74,7 @@ impl Packet {
         self.write_u16(header.additional_record_count);
     }
 
-    pub fn write_question(&mut self, question: &mut Question) {
+    pub fn write_question(&mut self, question: &Question) {
         question
             .name_buf
             .iter()
