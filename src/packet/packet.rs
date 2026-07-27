@@ -55,6 +55,7 @@ impl Packet {
             (header.truncation as u8, 1),
             (header.recursion_desired as u8, 1),
         ]);
+        println!("OCTET 1 {:08b}", octet_1);
         self.write_u8(octet_1);
 
         let octet_2 = self.build_octet(&[
