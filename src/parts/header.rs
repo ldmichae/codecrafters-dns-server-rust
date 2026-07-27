@@ -60,7 +60,7 @@ impl Header {
     }
 
     pub fn decode_and_set_flags(&mut self, flags: [u8; 2]) {
-        let query_response_indicator: bool = self.get_shifted_bits(flags[0], 0, 7) != 0;
+        // let query_response_indicator: bool = self.get_shifted_bits(flags[0], 0, 7) != 0;
         let operation_code: u8 = self.get_shifted_bits(flags[0], 1, 4);
         let authoritative_answer: bool = self.get_shifted_bits(flags[0], 5, 7) != 0;
         let truncation: bool = self.get_shifted_bits(flags[0], 6, 7) != 0;
@@ -70,7 +70,7 @@ impl Header {
         let reserved: u8 = self.get_shifted_bits(flags[1], 1, 5);
         let response_code: u8 = self.get_shifted_bits(flags[1], 4, 4);
 
-        self.query_response_indicator = query_response_indicator;
+        self.query_response_indicator = true;
         self.operation_code = operation_code;
         self.authoritative_answer = authoritative_answer;
         self.truncation = truncation;
