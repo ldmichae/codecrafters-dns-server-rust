@@ -64,7 +64,7 @@ impl Packet {
 
         let octet_2 = self.build_octet(&[
             (header.recursion_available as u8, 0),
-            (header.reserved, 4),
+            (header.reserved, 3),
             (header.response_code, 7),
         ]);
         self.write_u8(octet_2);
