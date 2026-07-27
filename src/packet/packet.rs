@@ -38,10 +38,14 @@ impl Packet {
         bytes.iter().cloned().for_each(|b| self.write_u8(b));
     }
 
+    /**
+     * ARG 1 -- value
+     * ARG 2 -- start idx
+     */
     pub fn build_octet(&mut self, items: &[(u8, u8)]) -> u8 {
         let mut octet: u8 = 0;
         items.iter().for_each(|i| {
-            octet |= i.0 << (8 - i.1);
+            octet |= i.0 << i.1;
         });
         octet
     }
@@ -49,19 +53,19 @@ impl Packet {
     pub fn write_header(&mut self, header: &Header) {
         self.write_u16(header.identifier);
         let octet_1 = self.build_octet(&[
-            (header.query_response_indicator as u8, 1),
-            (header.operation_code, 4),
-            (header.authoritative_answer as u8, 1),
-            (header.truncation as u8, 1),
-            (header.recursion_desired as u8, 1),
+            (header.query_response_indicator as u8, 0),
+            (header.operation_code, 1),
+            (header.authoritative_answer as u8, 5),
+            (header.truncation as u8, 6),
+            (header.recursion_desired as u8, 7),
         ]);
         println!("OCTET 1 {:08b}", octet_1);
         self.write_u8(octet_1);
 
         let octet_2 = self.build_octet(&[
-            (header.recursion_available as u8, 1),
-            (header.reserved, 4),
-            (header.response_code, 3),
+            (header.recursion_available as u8, 0),
+            (header.reserved, 1),
+            (header.response_code, 5),
         ]);
         self.write_u8(octet_2);
 
