@@ -23,15 +23,18 @@ impl Parser {
         self.position += 1
     }
 
-    pub fn parse(&self) -> (Header, Question) {
+    pub fn parse(&self) -> (Header, Vec<Question>) {
         // Header -- 12 bytes (96 bits)
         let header_items = &self.buf[..12].to_vec();
         let mut header = Header::new();
         Header::decode_and_build(&mut header, header_items);
         // Can't know exactly how long the rest is, so need to pass it all along (512 total - 12 for header == 500)
         let rest = &self.buf[12..].to_vec();
-        let question = Question::decode_and_build(rest);
 
-        (header, question)
+        let questions_init: Vec<Question> = Vec::new();
+        let questions =
+            Question::decode_and_build(1u16, header.question_count, 12u16, questions_init, rest);
+
+        (header, questions.clone())
     }
 }

@@ -19,19 +19,20 @@ fn main() {
                 // println!("RECEIVED {:?}", buf);
                 let mut response = Packet::new(buf);
                 let buf_vec = buf.to_vec();
-                let (header, question) = Parser::new(buf_vec).parse();
+                let (header, questions) = Parser::new(buf_vec).parse();
                 response.write_header(&header);
-                response.write_question(&question);
+                questions.iter().for_each(|q| {
+                    response.write_question(q);
+                    let mut answer = Answer::new(
+                        &q.name_buf,
+                        spec::type_resource::TypeResource::A,
+                        spec::class_resource::ClassResource::IN,
+                        60,
+                        "8.8.8.8".to_string(),
+                    );
+                    response.write_answer(&mut answer);
+                });
 
-                let mut answer = Answer::new(
-                    &question.name_buf,
-                    spec::type_resource::TypeResource::A,
-                    spec::class_resource::ClassResource::IN,
-                    60,
-                    "8.8.8.8".to_string(),
-                );
-
-                response.write_answer(&mut answer);
                 // println!("SENDING {:?}", response.response_buf);
 
                 udp_socket

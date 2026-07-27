@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use crate::{
     packet::parser::array,
     spec::{
@@ -37,9 +39,22 @@ impl Question {
         }
     }
 
-    pub fn decode_and_build(buf: &[u8]) -> Question {
+    pub fn decode_and_build(
+        current_question: u16,
+        question_count: u16,
+        octet_offset: u16,
+        mut questions: Vec<Question>,
+        buf: &[u8],
+    ) -> Vec<Question> {
+        let mut map: HashMap<u16, u8> = HashMap::new();
         let null_ptr_idx = buf.iter().position(|v| *v == 0).unwrap();
         let name_buf: Vec<u8> = buf[..(null_ptr_idx + 1)].to_vec();
+        name_buf.iter().enumerate().for_each(|(i, v)| {
+            map.entry(octet_offset + (i as u16)).or_insert(*v);
+        });
+
+        name_buf.iter().for_each(|f| println!("{:08b}", f));
+        println!("================");
         let type_resource_buf: [u8; 2] = array(&buf[(null_ptr_idx + 1)..(null_ptr_idx + 3)]);
         let class_resource_buf: [u8; 2] = array(&buf[(null_ptr_idx + 3)..(null_ptr_idx + 5)]);
         let mut type_resource = match_type_resource(u16::from_be_bytes(type_resource_buf));
@@ -53,10 +68,22 @@ impl Question {
             class_resource = Some(ClassResource::IN);
         };
 
-        Question {
+        questions.push(Question {
             name_buf,
             type_resource: type_resource.unwrap(),
             class_resource: class_resource.unwrap(),
+        });
+
+        if current_question != question_count {
+            Self::decode_and_build(
+                current_question + 1,
+                question_count,
+                octet_offset + map.keys().len() as u16 + 4,
+                questions,
+                &buf[(null_ptr_idx + 4)..],
+            )
+        } else {
+            questions
         }
     }
 }
