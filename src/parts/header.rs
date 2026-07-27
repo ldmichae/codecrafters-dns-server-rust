@@ -72,8 +72,9 @@ impl Header {
         // let reserved: u8 = self.get_shifted_bits(flags[1], 1, 5);
         let response_code: u8 = if operation_code == 0 { 0 } else { 4 };
         println!(
-            "RESPONSE CODE CHECK... op_code == 0? {:?}",
-            operation_code == 0
+            "RESPONSE CODE CHECK... op_code == 0? {:?}... rcode {:?}",
+            operation_code == 0,
+            response_code
         );
 
         self.query_response_indicator = true;
@@ -83,7 +84,7 @@ impl Header {
         self.recursion_desired = recursion_desired;
         self.recursion_available = false;
         self.reserved = 0;
-        self.response_code = response_code.to_be_bytes()[0];
+        self.response_code = response_code;
     }
 }
 
