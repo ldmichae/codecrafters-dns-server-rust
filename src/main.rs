@@ -16,6 +16,7 @@ fn main() {
     loop {
         match udp_socket.recv_from(&mut buf) {
             Ok((_size, source)) => {
+                println!("RECEIVED {:?}", buf);
                 let mut response = Packet::new(buf);
                 let header = Parser::new(buf.to_vec()).parse();
                 response.write_header(&header);
