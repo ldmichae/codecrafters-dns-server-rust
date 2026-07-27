@@ -28,6 +28,8 @@ impl Parser {
         let header_items: [u8; 12] = array(&self.buf[..12]);
         let mut header = Header::new();
         Header::decode_and_build(&mut header, header_items);
+        let others: [u8; 54] = array(&self.buf[11..55]);
+        others.iter().for_each(|i| println!("{:b}", i));
         header
     }
 }

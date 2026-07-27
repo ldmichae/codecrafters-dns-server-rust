@@ -65,17 +65,10 @@ impl Header {
         // let authoritative_answer: bool = self.get_shifted_bits(flags[0], 5, 7) != 0;
         // let truncation: bool = self.get_shifted_bits(flags[0], 6, 7) != 0;
         let recursion_desired: bool = self.get_shifted_bits(flags[0], 7, 7) != 0;
-        println! {"FLAGS[0] IN {:08b}", flags[0]};
-        println! {"OPCODE {:04b}", flags[0] << 1 >> 4};
 
         // let recursion_available: bool = self.get_shifted_bits(flags[1], 0, 7) != 0;
         // let reserved: u8 = self.get_shifted_bits(flags[1], 1, 5);
         let response_code: u8 = if operation_code == 0 { 0 } else { 4 };
-        println!(
-            "RESPONSE CODE CHECK... op_code == 0? {:?}... rcode {:?}",
-            operation_code == 0,
-            response_code
-        );
 
         self.query_response_indicator = true;
         self.operation_code = operation_code;

@@ -75,19 +75,13 @@ impl Packet {
         self.write_u16(header.additional_record_count);
     }
 
-    pub fn write_question_name(&mut self, question: &mut Question) {
+    pub fn write_question(&mut self, question: &mut Question) {
         question
             .name_buf
             .iter()
             .cloned()
             .for_each(|c| self.write_u8(c));
-    }
-
-    pub fn write_question_type(&mut self, question: &mut Question) {
         self.write_u16(question.type_resource as u16);
-    }
-
-    pub fn write_question_class(&mut self, question: &mut Question) {
         self.write_u16(question.class_resource as u16);
     }
 

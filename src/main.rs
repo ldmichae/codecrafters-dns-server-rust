@@ -16,9 +16,10 @@ fn main() {
     loop {
         match udp_socket.recv_from(&mut buf) {
             Ok((_size, source)) => {
-                println!("RECEIVED {:?}", buf);
+                // println!("RECEIVED {:?}", buf);
                 let mut response = Packet::new(buf);
-                let header = Parser::new(buf.to_vec()).parse();
+                let buf_vec = buf.to_vec();
+                let header = Parser::new(buf_vec).parse();
                 response.write_header(&header);
 
                 let mut question = Question::new(
@@ -27,9 +28,7 @@ fn main() {
                     spec::class_resource::ClassResource::IN,
                 );
 
-                response.write_question_name(&mut question);
-                response.write_question_type(&mut question);
-                response.write_question_class(&mut question);
+                response.write_question(&mut question);
 
                 let mut answer = Answer::new(
                     "codecrafters.io".to_string(),
@@ -40,7 +39,7 @@ fn main() {
                 );
 
                 response.write_answer(&mut answer);
-                println!("SENDING {:?}", &response.response_buf);
+                // println!("SENDING {:?}", &response.response_buf);
 
                 udp_socket
                     .send_to(&response.response_buf, source)
