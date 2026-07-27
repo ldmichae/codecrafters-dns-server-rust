@@ -7,7 +7,6 @@ pub enum ClassResource {
 }
 
 pub fn match_class_resource(inp: u16) -> Option<ClassResource> {
-    println!("(CR) received inp {:b}", inp);
     match inp {
         1 => Some(ClassResource::IN),
         2 => Some(ClassResource::CS),

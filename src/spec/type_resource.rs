@@ -19,7 +19,6 @@ pub enum TypeResource {
 }
 
 pub fn match_type_resource(inp: u16) -> Option<TypeResource> {
-    println!("(TR) received inp {:b}", inp);
     match inp {
         1 => Some(TypeResource::A),
         2 => Some(TypeResource::NS),

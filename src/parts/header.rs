@@ -39,7 +39,7 @@ impl Header {
         }
     }
 
-    pub fn decode_and_build(&mut self, buf: [u8; 12]) {
+    pub fn decode_and_build(&mut self, buf: &[u8]) {
         let identifier_bufs: [u8; 2] = array(&buf[..2]);
         let flags: [u8; 2] = array(&buf[2..4]);
         let qd_count: [u8; 2] = array(&buf[4..6]);

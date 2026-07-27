@@ -25,7 +25,7 @@ impl Parser {
 
     pub fn parse(&self) -> (Header, Question) {
         // Header -- 12 bytes (96 bits)
-        let header_items: [u8; 12] = array(&self.buf[..12]);
+        let header_items = &self.buf[..12].to_vec();
         let mut header = Header::new();
         Header::decode_and_build(&mut header, header_items);
         // Can't know exactly how long the rest is, so need to pass it all along (512 total - 12 for header == 500)

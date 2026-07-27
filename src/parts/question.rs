@@ -39,18 +39,18 @@ impl Question {
 
     pub fn decode_and_build(buf: &[u8]) -> Question {
         let null_ptr_idx = buf.iter().position(|v| *v == 0).unwrap();
-        let name_buf: Vec<u8> = buf[..null_ptr_idx].to_vec();
-        let type_resource_buf: [u8; 2] = array(&buf[null_ptr_idx..(null_ptr_idx + 2)]);
-        let class_resource_buf: [u8; 2] = array(&buf[(null_ptr_idx + 2)..(null_ptr_idx + 4)]);
-        println!("TR BUF {:?}", type_resource_buf);
-        println!("CR BUF {:?}", class_resource_buf);
-        let type_resource = match_type_resource(u16::from_be_bytes(type_resource_buf));
-        let class_resource = match_class_resource(u16::from_be_bytes(class_resource_buf));
+        let name_buf: Vec<u8> = buf[..(null_ptr_idx + 1)].to_vec();
+        let type_resource_buf: [u8; 2] = array(&buf[(null_ptr_idx + 1)..(null_ptr_idx + 3)]);
+        let class_resource_buf: [u8; 2] = array(&buf[(null_ptr_idx + 3)..(null_ptr_idx + 5)]);
+        let mut type_resource = match_type_resource(u16::from_be_bytes(type_resource_buf));
+        let mut class_resource = match_class_resource(u16::from_be_bytes(class_resource_buf));
         if type_resource.is_none() {
-            panic!("NO TYPE RESOURCE FOUND!")
+            eprintln!("NO TYPE RESOURCE FOUND... USING DEFAULT");
+            type_resource = Some(TypeResource::A);
         };
         if class_resource.is_none() {
-            panic!("NO TYPE RESOURCE FOUND!")
+            eprintln!("NO TYPE RESOURCE FOUND... USING DEFAULT");
+            class_resource = Some(ClassResource::IN);
         };
 
         Question {

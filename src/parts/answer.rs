@@ -4,7 +4,6 @@ use crate::{
 };
 
 pub struct Answer {
-    pub name: String,
     pub name_buf: Vec<u8>,
     pub type_resource: TypeResource,
     pub class_resource: ClassResource,
@@ -16,17 +15,15 @@ pub struct Answer {
 
 impl Answer {
     pub fn new(
-        name: String,
+        name_buf: &[u8],
         type_resource: TypeResource,
         class_resource: ClassResource,
         ttl: usize,
         rdata: String,
     ) -> Self {
-        let name_buf = build_name_buf(&name, true);
         let rdata_buf = build_name_buf(&rdata, false);
         Answer {
-            name,
-            name_buf,
+            name_buf: name_buf.to_vec(),
             type_resource,
             class_resource,
             ttl: ttl.try_into().expect("TTL OVERFLOW"),

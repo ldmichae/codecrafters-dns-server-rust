@@ -24,7 +24,7 @@ fn main() {
                 response.write_question(&question);
 
                 let mut answer = Answer::new(
-                    "codecrafters.io".to_string(),
+                    &question.name_buf,
                     spec::type_resource::TypeResource::A,
                     spec::class_resource::ClassResource::IN,
                     60,
@@ -32,7 +32,7 @@ fn main() {
                 );
 
                 response.write_answer(&mut answer);
-                // println!("SENDING {:?}", &response.response_buf);
+                // println!("SENDING {:?}", response.response_buf);
 
                 udp_socket
                     .send_to(&response.response_buf, source)
