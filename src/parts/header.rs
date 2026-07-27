@@ -46,8 +46,10 @@ impl Header {
         let an_count: [u8; 2] = array(&buf[6..8]);
         let ns_count: [u8; 2] = array(&buf[8..10]);
         let ar_count: [u8; 2] = array(&buf[10..12]);
+        println!("identifier_bufs {:?}", identifier_bufs);
 
         self.identifier = u16::from_be_bytes(identifier_bufs);
+        println!("self id {:?}", self.identifier);
         self.decode_and_set_flags(flags);
         self.question_count = u16::from_be_bytes(qd_count);
         self.answer_record_count = u16::from_be_bytes(an_count);
