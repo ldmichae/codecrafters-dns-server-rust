@@ -62,21 +62,21 @@ impl Header {
     pub fn decode_and_set_flags(&mut self, flags: [u8; 2]) {
         // let query_response_indicator: bool = self.get_shifted_bits(flags[0], 0, 7) != 0;
         let operation_code: u8 = self.get_shifted_bits(flags[0], 1, 4);
-        let authoritative_answer: bool = self.get_shifted_bits(flags[0], 5, 7) != 0;
-        let truncation: bool = self.get_shifted_bits(flags[0], 6, 7) != 0;
+        // let authoritative_answer: bool = self.get_shifted_bits(flags[0], 5, 7) != 0;
+        // let truncation: bool = self.get_shifted_bits(flags[0], 6, 7) != 0;
         let recursion_desired: bool = self.get_shifted_bits(flags[0], 7, 7) != 0;
 
-        let recursion_available: bool = self.get_shifted_bits(flags[1], 0, 7) != 0;
-        let reserved: u8 = self.get_shifted_bits(flags[1], 1, 5);
+        // let recursion_available: bool = self.get_shifted_bits(flags[1], 0, 7) != 0;
+        // let reserved: u8 = self.get_shifted_bits(flags[1], 1, 5);
         let response_code: u8 = self.get_shifted_bits(flags[1], 4, 4);
 
         self.query_response_indicator = true;
         self.operation_code = operation_code;
-        self.authoritative_answer = authoritative_answer;
-        self.truncation = truncation;
+        self.authoritative_answer = false;
+        self.truncation = false;
         self.recursion_desired = recursion_desired;
-        self.recursion_available = recursion_available;
-        self.reserved = reserved;
+        self.recursion_available = false;
+        self.reserved = 0;
         self.response_code = response_code;
     }
 }
