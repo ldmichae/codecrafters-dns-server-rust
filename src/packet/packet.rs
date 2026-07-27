@@ -28,7 +28,12 @@ impl Packet {
         self.advance_ptr();
     }
 
-    pub fn write_multibyte(&mut self, value: u32) {
+    pub fn write_u16(&mut self, value: u16) {
+        let bytes = value.to_be_bytes();
+        bytes.iter().cloned().for_each(|b| self.write_u8(b));
+    }
+
+    pub fn write_u32(&mut self, value: u32) {
         let bytes = value.to_be_bytes();
         bytes.iter().cloned().for_each(|b| self.write_u8(b));
     }
@@ -42,7 +47,7 @@ impl Packet {
     }
 
     pub fn write_header(&mut self, header: &Header) {
-        self.write_multibyte(header.identifier.into());
+        self.write_u16(header.identifier);
         let octet_1 = self.build_octet(&[
             (header.query_response_indicator as u8, 1),
             (header.operation_code, 4),
@@ -59,10 +64,10 @@ impl Packet {
         ]);
         self.write_u8(octet_2);
 
-        self.write_multibyte(header.question_count.into());
-        self.write_multibyte(header.answer_record_count.into());
-        self.write_multibyte(header.authority_record_count.into());
-        self.write_multibyte(header.additional_record_count.into());
+        self.write_u16(header.question_count);
+        self.write_u16(header.answer_record_count);
+        self.write_u16(header.authority_record_count);
+        self.write_u16(header.additional_record_count);
     }
 
     pub fn write_question_name(&mut self, question: &mut Question) {
@@ -74,11 +79,11 @@ impl Packet {
     }
 
     pub fn write_question_type(&mut self, question: &mut Question) {
-        self.write_multibyte(question.type_resource as u32);
+        self.write_u16(question.type_resource as u16);
     }
 
     pub fn write_question_class(&mut self, question: &mut Question) {
-        self.write_multibyte(question.class_resource as u32);
+        self.write_u16(question.class_resource as u16);
     }
 
     pub fn write_answer(&mut self, answer: &mut Answer) {
@@ -88,10 +93,10 @@ impl Packet {
             .cloned()
             .for_each(|c| self.write_u8(c));
 
-        self.write_multibyte(answer.type_resource as u32);
-        self.write_multibyte(answer.class_resource as u32);
-        self.write_multibyte(answer.ttl);
-        self.write_multibyte(answer.rdlength.into());
+        self.write_u16(answer.type_resource as u16);
+        self.write_u16(answer.class_resource as u16);
+        self.write_u32(answer.ttl);
+        self.write_u32(answer.rdlength.into());
 
         answer
             .rdata_buf
