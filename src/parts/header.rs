@@ -46,7 +46,6 @@ impl Header {
         let an_count: [u8; 2] = array(&buf[6..8]);
         let ns_count: [u8; 2] = array(&buf[8..10]);
         let ar_count: [u8; 2] = array(&buf[10..12]);
-        println!("identifier_bufs {:?}", identifier_bufs);
 
         self.identifier = u16::from_be_bytes(identifier_bufs);
         self.decode_and_set_flags(flags);
@@ -66,6 +65,8 @@ impl Header {
         // let authoritative_answer: bool = self.get_shifted_bits(flags[0], 5, 7) != 0;
         // let truncation: bool = self.get_shifted_bits(flags[0], 6, 7) != 0;
         let recursion_desired: bool = self.get_shifted_bits(flags[0], 7, 7) != 0;
+        println! {"FLAGS[0] IN {:b}", flags[0]};
+        println! {"RECURSION_DESIRED BIT {:b}", flags[0] << 7 >> 7};
 
         // let recursion_available: bool = self.get_shifted_bits(flags[1], 0, 7) != 0;
         // let reserved: u8 = self.get_shifted_bits(flags[1], 1, 5);
