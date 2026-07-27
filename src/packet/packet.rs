@@ -45,7 +45,7 @@ impl Packet {
     pub fn build_octet(&mut self, items: &[(u8, u8)]) -> u8 {
         let mut octet: u8 = 0;
         items.iter().for_each(|i| {
-            octet |= i.0 << i.1;
+            octet |= i.0 << (7 - i.1);
         });
         octet
     }
