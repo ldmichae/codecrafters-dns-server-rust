@@ -83,7 +83,7 @@ impl Header {
         self.recursion_desired = recursion_desired;
         self.recursion_available = false;
         self.reserved = 0;
-        self.response_code = response_code;
+        self.response_code = response_code.to_be_bytes()[0];
     }
 }
 
