@@ -47,21 +47,14 @@ impl Question {
         let working_buffer = buf[starting_index..].to_vec();
         let null_ptr_idx = working_buffer.iter().position(|v| *v == 0).unwrap();
         let mut label_buf: Vec<u8> = working_buffer[..(null_ptr_idx + 1)].to_vec();
-        // println!("label_buf");
-        // label_buf.iter().for_each(|v| println!("{:08b}", v));
         if let Some(compression_marker) = label_buf.iter().position(|v| *v == 0b11000000) {
-            // println!("encountered compression pointer -> {}", compression_marker);
             let marked_octal_idx = label_buf[compression_marker + 1] as usize;
-            // println!("marked_octal_idx -> {}", marked_octal_idx);
-            // println!("searching for null ptr in base buffer...");
             let compression_ref_null_ptr_idx = buf[marked_octal_idx..]
                 .iter()
                 .position(|v| *v == 0)
                 .unwrap();
-            // println!("located null ptr at idx {}", compression_ref_null_ptr_idx);
             let decompressed_ptr_buf =
                 buf[marked_octal_idx..(marked_octal_idx + compression_ref_null_ptr_idx)].to_vec();
-            // println!("decomp_ptr_buf {:?}", decompressed_ptr_buf);
             let split_label_buf = (
                 label_buf[..compression_marker].to_vec(),
                 label_buf[compression_marker + 2..].to_vec(),
@@ -69,8 +62,6 @@ impl Question {
             label_buf = [split_label_buf.0, decompressed_ptr_buf, split_label_buf.1].concat();
         }
 
-        // name_buf.iter().for_each(|f| println!("{:08b}", f));
-        // println!("================");
         let type_resource_buf: [u8; 2] =
             array(&working_buffer[(null_ptr_idx + 1)..(null_ptr_idx + 3)]);
         let class_resource_buf: [u8; 2] =
@@ -78,22 +69,19 @@ impl Question {
         let mut type_resource = match_type_resource(u16::from_be_bytes(type_resource_buf));
         let mut class_resource = match_class_resource(u16::from_be_bytes(class_resource_buf));
         if type_resource.is_none() {
-            eprintln!("NO TYPE RESOURCE FOUND... USING DEFAULT");
             type_resource = Some(TypeResource::A);
         };
         if class_resource.is_none() {
-            eprintln!("NO TYPE RESOURCE FOUND... USING DEFAULT");
             class_resource = Some(ClassResource::IN);
         };
 
         questions.push(Question {
-            name_buf: label_buf.clone(),
+            name_buf: label_buf,
             type_resource: type_resource.unwrap(),
             class_resource: class_resource.unwrap(),
         });
 
         if current_question != question_count {
-            println!("Multiple questions encountered -- proceeding");
             Self::decode_and_build(
                 current_question + 1,
                 starting_index + null_ptr_idx + 4 + 1,

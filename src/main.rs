@@ -22,7 +22,6 @@ fn main() {
                 let (header, questions) = Parser::new(buf_vec).parse();
                 response.write_header(&header);
                 questions.iter().for_each(|q| {
-                    println!("WRITING Q");
                     response.write_question(q);
                 });
                 questions.iter().for_each(|q| {
@@ -33,7 +32,6 @@ fn main() {
                         60,
                         "8.8.8.8".to_string(),
                     );
-                    println!("WRITING A");
                     response.write_answer(&mut answer);
                 });
 

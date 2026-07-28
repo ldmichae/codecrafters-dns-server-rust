@@ -44,6 +44,6 @@ impl Parser {
             .try_into()
             .expect("QUESTION LENGTH OVERFLOW");
 
-        (header, questions.clone())
+        (header, questions)
     }
 }

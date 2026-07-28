@@ -9,7 +9,6 @@ pub struct Answer {
     pub class_resource: ClassResource,
     pub ttl: u32,
     pub rdlength: u16,
-    pub rdata: String,
     pub rdata_buf: Vec<u8>,
 }
 
@@ -28,7 +27,6 @@ impl Answer {
             class_resource,
             ttl: ttl.try_into().expect("TTL OVERFLOW"),
             rdlength: (rdata_buf.len() / 2).try_into().expect("RDLENGTH OVERFLOW"),
-            rdata,
             rdata_buf,
         }
     }
