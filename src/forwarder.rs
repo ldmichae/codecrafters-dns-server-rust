@@ -9,11 +9,6 @@ pub fn forward_query(forward_addr: &String, forward_query: &Packet) -> [u8; 512]
         .expect("Error sending datagram");
     println!("Sent OK");
     let mut recv_buf = [0u8; 512];
-    match socket.recv_from(&mut recv_buf) {
-        Ok((size, _loc)) => {
-            println!("received {size} bytes {:?}", &recv_buf[..size]);
-        }
-        Err(e) => println!("recv function failed: {e:?}"),
-    }
+    socket.recv_from(&mut recv_buf).expect("no data");
     recv_buf
 }
