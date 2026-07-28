@@ -30,7 +30,7 @@ fn main() {
                 if !resolver_addr.is_empty() {
                     let forward_queries = parser.build_forward_queries(&header, &questions);
                     forward_queries.iter().for_each(|q| {
-                        let forward_res = forward_query(&udp_socket, resolver_addr, q);
+                        let forward_res = forward_query(resolver_addr, q);
                         let fq_parser = Parser::new(forward_res.to_vec());
                         let (fq_header, fq_questions) = fq_parser.parse();
                         println!("OK -- Got forward result");

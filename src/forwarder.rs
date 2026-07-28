@@ -2,11 +2,8 @@ use std::net::UdpSocket;
 
 use crate::packet::packet::Packet;
 
-pub fn forward_query(
-    socket: &UdpSocket,
-    forward_addr: &String,
-    forward_query: &Packet,
-) -> [u8; 512] {
+pub fn forward_query(forward_addr: &String, forward_query: &Packet) -> [u8; 512] {
+    let socket = UdpSocket::bind(forward_addr).expect("FAILED TO BIND TO FORWARD ADDR");
     socket
         .send_to(&forward_query.response_buf, forward_addr)
         .expect("Error sending datagram");
