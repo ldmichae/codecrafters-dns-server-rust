@@ -29,11 +29,20 @@ impl Parser {
         let mut header = Header::new();
         Header::decode_and_build(&mut header, header_items);
         // Can't know exactly how long the rest is, so need to pass it all along (512 total - 12 for header == 500)
-        let rest = &self.buf[12..].to_vec();
 
         let questions_init: Vec<Question> = Vec::new();
-        let questions =
-            Question::decode_and_build(1u16, header.question_count, 12u16, questions_init, rest);
+        let questions = Question::decode_and_build(
+            1u16,
+            12,
+            header.question_count,
+            questions_init,
+            &self.buf.to_vec(),
+        );
+
+        header.answer_record_count = questions
+            .len()
+            .try_into()
+            .expect("QUESTION LENGTH OVERFLOW");
 
         (header, questions.clone())
     }
