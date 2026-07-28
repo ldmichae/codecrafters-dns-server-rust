@@ -43,14 +43,14 @@ impl Header {
         let identifier_bufs: [u8; 2] = array(&buf[..2]);
         let flags: [u8; 2] = array(&buf[2..4]);
         let qd_count: [u8; 2] = array(&buf[4..6]);
-        // let an_count: [u8; 2] = array(&buf[6..8]);
+        let an_count: [u8; 2] = array(&buf[6..8]);
         let ns_count: [u8; 2] = array(&buf[8..10]);
         let ar_count: [u8; 2] = array(&buf[10..12]);
 
         self.identifier = u16::from_be_bytes(identifier_bufs);
         self.decode_and_set_flags(flags);
         self.question_count = u16::from_be_bytes(qd_count);
-        self.answer_record_count = u16::from_be_bytes([0, 1u8]);
+        self.answer_record_count = u16::from_be_bytes(an_count);
         self.authority_record_count = u16::from_be_bytes(ns_count);
         self.additional_record_count = u16::from_be_bytes(ar_count);
     }

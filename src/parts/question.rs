@@ -43,7 +43,7 @@ impl Question {
         question_count: u16,
         mut questions: Vec<Question>,
         buf: &[u8],
-    ) -> Vec<Question> {
+    ) -> (Vec<Question>, usize) {
         let working_buffer = buf[starting_index..].to_vec();
         let null_ptr_idx = working_buffer.iter().position(|v| *v == 0).unwrap();
         let mut label_buf: Vec<u8> = working_buffer[..(null_ptr_idx + 1)].to_vec();
@@ -90,7 +90,7 @@ impl Question {
                 buf,
             )
         } else {
-            questions
+            (questions, starting_index + null_ptr_idx + 4 + 1)
         }
     }
 }

@@ -31,10 +31,8 @@ impl Parser {
         let header_items = &self.buf[..12].to_vec();
         let mut header = Header::new();
         Header::decode_and_build(&mut header, header_items);
-        // Can't know exactly how long the rest is, so need to pass it all along (512 total - 12 for header == 500)
-
         let questions_init: Vec<Question> = Vec::new();
-        let questions = Question::decode_and_build(
+        let (questions, _answer_start_idx) = Question::decode_and_build(
             1u16,
             12,
             header.question_count,
@@ -42,11 +40,9 @@ impl Parser {
             &self.buf.to_vec(),
         );
 
-        header.answer_record_count = questions
-            .len()
-            .try_into()
-            .expect("QUESTION LENGTH OVERFLOW");
-
+        println!("answer start idx {}", _answer_start_idx);
+        let answer_vec = self.buf[_answer_start_idx..].to_vec();
+        println!("answers -- {:?}", answer_vec);
         (header, questions)
     }
 
