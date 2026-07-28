@@ -94,7 +94,7 @@ impl Packet {
         self.write_u16(answer.type_resource as u16);
         self.write_u16(answer.class_resource as u16);
         self.write_u32(answer.ttl);
-        self.write_u32(answer.rdlength.into());
+        self.write_u16(answer.rdlength);
 
         answer
             .rdata_buf
