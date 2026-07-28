@@ -1,4 +1,7 @@
-use crate::parts::{header::Header, question::Question};
+use crate::{
+    packet::packet::Packet,
+    parts::{header::Header, question::Question},
+};
 
 pub struct Parser {
     pub buf: Vec<u8>,
@@ -45,5 +48,17 @@ impl Parser {
             .expect("QUESTION LENGTH OVERFLOW");
 
         (header, questions)
+    }
+
+    pub fn build_forward_queries(&self, header: &Header, questions: &[Question]) -> Vec<Packet> {
+        questions
+            .iter()
+            .map(|q| {
+                let mut query = Packet::new([0u8; 512]);
+                query.write_header(header);
+                query.write_question(q);
+                query
+            })
+            .collect()
     }
 }

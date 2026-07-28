@@ -39,8 +39,8 @@ impl Packet {
     }
 
     /**
-     * ARG 1 -- value
-     * ARG 2 -- start idx
+     * TUPLE ARG 1 -- value
+     * TUPLE ARG 2 -- start idx
      */
     pub fn build_octet(&mut self, items: &[(u8, u8)]) -> u8 {
         let mut octet: u8 = 0;
