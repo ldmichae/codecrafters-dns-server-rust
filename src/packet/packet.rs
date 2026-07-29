@@ -84,7 +84,7 @@ impl Packet {
         self.write_u16(question.class_resource as u16);
     }
 
-    pub fn write_answer(&mut self, answer: &mut Answer) {
+    pub fn write_answer(&mut self, answer: &Answer) {
         answer
             .name_buf
             .iter()

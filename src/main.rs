@@ -22,55 +22,58 @@ fn main() {
     loop {
         match udp_socket.recv_from(&mut buf) {
             Ok((_size, source)) => {
-                println!("SRC {} - RECEIVED {:?}", source, buf[..75].to_vec());
                 let mut response = Packet::new(buf);
                 let parser = Parser::new(buf.to_vec());
-                let (header, questions) = parser.parse();
-                let mut forward_query_results = Vec::<[u8; 512]>::new();
+                let (header, questions, answers) = parser.parse();
+                let mut fq_answers = Vec::<Vec<Answer>>::new();
+                let mut res_header = header.clone();
+                res_header.query_response_indicator = true;
                 if !resolver_addr.is_empty() {
                     let forward_queries = parser.build_forward_queries(&header, &questions);
                     forward_queries.iter().for_each(|q| {
                         let forward_res = forward_query(resolver_addr, q);
                         let fq_parser = Parser::new(forward_res.to_vec());
-                        let (fq_header, fq_questions) = fq_parser.parse();
-                        println!("OK -- Got forward result");
-                        println!("fqh {:?}", fq_header);
-                        forward_query_results.push(forward_res);
-                        response.write_header(&fq_header);
-                        fq_questions.iter().for_each(|q| {
-                            response.write_question(q);
-                        });
+                        let (_fq_header, _fq_questions, fq_answers_local) = fq_parser.parse();
+                        if !fq_answers_local.is_empty() {
+                            fq_answers.push(fq_answers_local)
+                        };
+                    });
+                    res_header.answer_record_count = questions
+                        .len()
+                        .try_into()
+                        .expect("FQ ANSWER LENGTH OVERFLOW");
+                    response.write_header(&res_header);
+                    questions.iter().for_each(|q| {
+                        response.write_question(q);
+                    });
+                    fq_answers.concat().iter().for_each(|a| {
+                        response.write_answer(a);
                     });
                 } else {
-                    response.write_header(&header);
+                    res_header.answer_record_count =
+                        questions.len().try_into().expect("QUESTION LEN OVERFLOW");
+                    response.write_header(&res_header);
                     questions.iter().for_each(|q| {
-                        println!("writing question");
                         response.write_question(q);
                     });
                     questions.iter().for_each(|q| {
-                        println!("writing answer");
-                        let mut answer = Answer::new(
+                        let answer = Answer::new(
                             &q.name_buf,
                             spec::type_resource::TypeResource::A,
                             spec::class_resource::ClassResource::IN,
                             60,
                             "8.8.8.8".to_string(),
                         );
-                        response.write_answer(&mut answer);
+                        response.write_answer(&answer);
+                    });
+                    answers.iter().for_each(|a| {
+                        response.write_answer(a);
                     });
                 }
-
-                println!(
-                    "SENDING to {} -- {:?}",
-                    source,
-                    response.response_buf[..200].to_vec()
-                );
 
                 udp_socket
                     .send_to(&response.response_buf, source)
                     .expect("Failed to send response");
-
-                println!("sent");
             }
             Err(e) => {
                 eprintln!("Error receiving data: {}", e);

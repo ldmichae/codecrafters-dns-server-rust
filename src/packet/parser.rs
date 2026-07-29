@@ -1,6 +1,6 @@
 use crate::{
     packet::packet::Packet,
-    parts::{header::Header, question::Question},
+    parts::{answer::Answer, header::Header, question::Question},
 };
 
 pub struct Parser {
@@ -26,24 +26,34 @@ impl Parser {
         self.position += 1
     }
 
-    pub fn parse(&self) -> (Header, Vec<Question>) {
-        // Header -- 12 bytes (96 bits)
-        let header_items = &self.buf[..12].to_vec();
+    pub fn parse(&self) -> (Header, Vec<Question>, Vec<Answer>) {
         let mut header = Header::new();
-        Header::decode_and_build(&mut header, header_items);
+        Header::decode_and_build(&mut header, &self.buf.to_vec());
         let questions_init: Vec<Question> = Vec::new();
-        let (questions, _answer_start_idx) = Question::decode_and_build(
-            1u16,
-            12,
-            header.question_count,
-            questions_init,
-            &self.buf.to_vec(),
-        );
+        if header.question_count > 0 {
+            let (questions, answer_start_idx) = Question::decode_and_build(
+                1u16,
+                12,
+                header.question_count,
+                questions_init,
+                &self.buf.to_vec(),
+            );
 
-        println!("answer start idx {}", _answer_start_idx);
-        let answer_vec = self.buf[_answer_start_idx..].to_vec();
-        println!("answers -- {:?}", answer_vec);
-        (header, questions)
+            let answers_init: Vec<Answer> = Vec::new();
+            let mut answers = Vec::<Answer>::new();
+            if header.answer_record_count > 0 {
+                answers = Answer::decode_and_build(
+                    0,
+                    answer_start_idx,
+                    header.answer_record_count,
+                    answers_init,
+                    &self.buf,
+                );
+            }
+            (header, questions, answers)
+        } else {
+            (header, Vec::<Question>::new(), Vec::<Answer>::new())
+        }
     }
 
     pub fn build_forward_queries(&self, header: &Header, questions: &[Question]) -> Vec<Packet> {
